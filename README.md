@@ -76,6 +76,8 @@ O manifesto registra nomes, imagens, digests, restart policy, aliases, IPs, port
 
 Use os arquivos versionados em `stack/` e `scripts/`. Os quadlets ficam em `stack/*.container` e `stack/apps/*.container`. A alternativa direta é `stack/scripts/deploy.sh`. O script completo de implantação é `scripts/deploy-all.sh`.
 
+Os scripts de limpeza, restauração, DNS e verificação de estado estão versionados em `scripts/deploy/` e documentados em `scripts/deploy/README.md`.
+
 ```bash
 bash /opt/unione/scripts/deploy-all.sh
 bash /opt/unione/scripts/verify-stack.sh

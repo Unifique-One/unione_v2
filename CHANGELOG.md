@@ -2,6 +2,13 @@
 
 Todas as mudanças relevantes do UNIFIQUE ONE são documentadas aqui. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `scripts/deploy/cleanup.sh`, `scripts/deploy/restore.sh`, `scripts/deploy/dns.py` e `scripts/deploy/verify.sh` para limpeza e restauração controlada do ambiente local, com backup automático e confirmação explícita.
+- Documentação operacional em `scripts/deploy/README.md`.
+
 ## [1.0.0] — 2026-11-28
 
 ### Added
