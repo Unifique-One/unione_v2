@@ -9,14 +9,14 @@ Network=unione.network
 NetworkAlias=collabora
 Environment=domain=cloud\\.csphere\\.cloud|drive\\.csphere\\.cloud
 Environment=extra_params=--o:ssl.enable=false
-Mount=Type=bind,Source=/opt/unione/stack/config/collabora/coolwsd.xml,Destination=/etc/coolwsd/coolwsd.xml,ReadOnly=true
-Mount=Type=bind,Source=/opt/unione/stack/config/collabora/branding.js,Destination=/usr/share/coolwsd/browser/dist/branding.js,ReadOnly=true
-Mount=Type=bind,Source=/opt/unione/stack/config/collabora/branding.css,Destination=/usr/share/coolwsd/browser/dist/branding.css,ReadOnly=true
-Mount=Type=bind,Source=/opt/unione/stack/config/collabora/unione-symbol-light.png,Destination=/usr/share/coolwsd/browser/dist/images/unione-symbol-light.png,ReadOnly=true
-Mount=Type=bind,Source=/opt/unione/stack/config/collabora/unione-symbol-dark.png,Destination=/usr/share/coolwsd/browser/dist/images/unione-symbol-dark.png,ReadOnly=true
+Mount=type=bind,source=/opt/unione/stack/config/collabora/coolwsd.xml,destination=/etc/coolwsd/coolwsd.xml,readonly=true
+Mount=type=bind,source=/opt/unione/stack/config/collabora/branding.js,destination=/usr/share/coolwsd/browser/dist/branding.js,readonly=true
+Mount=type=bind,source=/opt/unione/stack/config/collabora/branding.css,destination=/usr/share/coolwsd/browser/dist/branding.css,readonly=true
+Mount=type=bind,source=/opt/unione/stack/config/collabora/unione-symbol-light.png,destination=/usr/share/coolwsd/browser/dist/images/unione-symbol-light.png,readonly=true
+Mount=type=bind,source=/opt/unione/stack/config/collabora/unione-symbol-dark.png,destination=/usr/share/coolwsd/browser/dist/images/unione-symbol-dark.png,readonly=true
 
 [Service]
-Restart=always
+Restart=unless-stopped
 
 [Install]
 WantedBy=multi-user.target

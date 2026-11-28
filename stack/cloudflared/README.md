@@ -9,22 +9,23 @@
 
 The quadlet `../cloudflared.container` runs the pinned image
 `cloudflare/cloudflared:2025.11.1` as container `unione-cloudflared` on the
-`unione` network. It reads `TUNNEL_TOKEN` from
-`/etc/unione/cloudflared/tunnel.env` (mode `0600`) and mounts
-`/root/.cloudflared` read-only at `/etc/cloudflared`. The tunnel ingress
-origin is **`http://traefik:80`** (the alias of `unione-traefik`), never a
-published host port.
+`unione` network, with the exact command `tunnel --no-autoupdate run`. It reads
+`TUNNEL_TOKEN` from `/etc/unione/cloudflared/tunnel.env` (mode `0600`) and
+mounts **no host path**. The tunnel ingress origin is **`http://traefik:80`**
+(the alias of `unione-traefik`), never a published host port. The files in
+`/root/.cloudflared` belong to the Cloudflare API-managed tunnel setup on the
+host and are deliberately not mounted into the running container or versioned.
 
 ## 1. Prerequisites on the host
 
-- `/root/.cloudflared/cert.pem` (account certificate) and the tunnel
-  credentials JSON already exist.
-- `/root/.cloudflared/config.yml` contains `tunnel: <UUID>`, the matching
-  `credentials-file`, and the ingress rules below.
 - `/etc/unione/cloudflared/tunnel.env` contains **only**
   `TUNNEL_TOKEN=<token>` with mode `0600`. Do not commit or print it.
-- `/opt/unione/secrets/cloudflare.tunnel.id` contains **only** that UUID;
-  its value must match `tunnel:` in `config.yml`.
+- The tunnel UUID `4f7666ed-3e3f-41d5-84d6-6cf0506a16a6` and its hostname
+  ingress are already configured in Cloudflare for the `unione-csphere`
+  tunnel. No DNS change is made by this repository.
+- `/root/.cloudflared/cert.pem`, the credentials JSON and `config.yml` may stay
+  on the host for API-managed tunnel administration; they are not used by the
+  container and are never versioned.
 
 No files in `/root/.cloudflared`, `/opt/unione/secrets` or Cloudflare DNS are
 created or changed by the stack files themselves.
@@ -113,8 +114,9 @@ podman logs unione-cloudflared
 ```
 
 From a public client, check `https://cloud.csphere.cloud/` and
-`https://status.csphere.cloud/`. If a hostname fails, inspect the Traefik
-router in `../services.yml` before touching Cloudflare configuration.
+`https://status.csphere.cloud/`. If a hostname fails, inspect the live Traefik
+router in `/opt/unione/traefik/dynamic/services.yml` (byte-identical repo copy:
+`../services.yml`) before touching Cloudflare configuration.
 
 ## 5. Rollback
 

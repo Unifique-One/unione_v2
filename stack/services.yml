@@ -1,15 +1,27 @@
-# UNIFIQUE ONE - dynamic Traefik configuration.
-# All public hostnames are on csphere.cloud. Upstream names are the stable
-# Podman container names on the "unione" network.
+# UNIFIQUE ONE — dynamic Traefik configuration
+# Fonte: pacote unifique-one-cloudflare-podman-quadlet.zip + integração da suíte Nextcloud.
+# Domínio único autorizado: csphere.cloud.
+# Upstreams usam os aliases da rede Podman "unione".
 
 http:
   middlewares:
+    security-headers:
+      headers:
+        contentTypeNosniff: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: false
+
+    compress:
+      compress: {}
+
     forwarded-https:
       headers:
         customRequestHeaders:
           X-Forwarded-Proto: https
 
-    # Nextcloud app path prefixes
+    # Prefixos das aplicações Nextcloud
     prefix-files:
       addPrefix:
         prefix: /apps/files
@@ -31,6 +43,10 @@ http:
     prefix-whiteboard:
       addPrefix:
         prefix: /apps/whiteboard
+    whiteboard-root:
+      replacePathRegex:
+        regex: '^/$'
+        replacement: /apps/whiteboard/picker
     prefix-notes:
       addPrefix:
         prefix: /apps/notes
@@ -47,7 +63,7 @@ http:
       addPrefix:
         prefix: /apps/mail
 
-    # API rewrites
+    # Reescrituras da API
     prefix-remote:
       addPrefix:
         prefix: /remote.php
@@ -73,185 +89,189 @@ http:
     nextcloud:
       loadBalancer:
         servers:
-          - url: http://unione-nextcloud:80
+          - url: "http://nextcloud:80"
+        passHostHeader: true
+
     collabora:
       loadBalancer:
         servers:
-          - url: http://unione-collabora:9980
+          - url: "http://collabora:9980"
+        passHostHeader: true
+
     status:
       loadBalancer:
         servers:
-          - url: http://unione-status:80
+          - url: "http://status:80"
+        passHostHeader: true
 
   routers:
     cloud:
       rule: 'Host(`cloud.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https]
+      middlewares: [security-headers, compress, forwarded-https]
 
     drive:
       rule: 'Host(`drive.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-files]
+      middlewares: [security-headers, compress, forwarded-https, prefix-files]
 
     files:
       rule: 'Host(`files.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-files]
+      middlewares: [security-headers, compress, forwarded-https, prefix-files]
 
     office:
       rule: 'Host(`office.csphere.cloud`)'
       entryPoints: [web]
       service: collabora
-      middlewares: [forwarded-https]
+      middlewares: [security-headers, compress, forwarded-https]
 
     meet:
       rule: 'Host(`meet.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-spreed]
+      middlewares: [security-headers, compress, forwarded-https, prefix-spreed]
 
     calendar:
       rule: 'Host(`calendar.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-calendar]
+      middlewares: [security-headers, compress, forwarded-https, prefix-calendar]
 
     contacts:
       rule: 'Host(`contacts.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-contacts]
+      middlewares: [security-headers, compress, forwarded-https, prefix-contacts]
 
     forms:
       rule: 'Host(`forms.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-forms]
+      middlewares: [security-headers, compress, forwarded-https, prefix-forms]
 
     board:
       rule: 'Host(`board.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-deck]
+      middlewares: [security-headers, compress, forwarded-https, prefix-deck]
 
     whiteboard:
       rule: 'Host(`whiteboard.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-whiteboard]
+      middlewares: [security-headers, compress, forwarded-https, whiteboard-root]
 
     notes:
       rule: 'Host(`notes.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-notes]
+      middlewares: [security-headers, compress, forwarded-https, prefix-notes]
 
     tasks:
       rule: 'Host(`tasks.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-tasks]
+      middlewares: [security-headers, compress, forwarded-https, prefix-tasks]
 
     projects:
       rule: 'Host(`projects.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-deck]
+      middlewares: [security-headers, compress, forwarded-https, prefix-deck]
 
     ai:
-      # AI runtime deferred: this host serves the Nextcloud Assistant only.
+      # AI runtime deferido por decisão do usuário: apenas interface Assistant.
       rule: 'Host(`ai.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-assistant]
+      middlewares: [security-headers, compress, forwarded-https, prefix-assistant]
 
     id:
       rule: 'Host(`id.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https]
+      middlewares: [security-headers, compress, forwarded-https]
 
     auth:
       rule: 'Host(`auth.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-index]
+      middlewares: [security-headers, compress, forwarded-https, prefix-index]
 
     mail:
       rule: 'Host(`mail.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-mail]
+      middlewares: [security-headers, compress, forwarded-https, prefix-mail]
 
     status:
       rule: 'Host(`status.csphere.cloud`)'
       entryPoints: [web]
       service: status
-      middlewares: [forwarded-https]
+      middlewares: [security-headers, compress]
 
     admin:
       rule: 'Host(`admin.csphere.cloud`)'
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, admin-auth]
+      middlewares: [security-headers, admin-auth, forwarded-https]
 
-    # api.csphere.cloud - several routers with explicit priorities so that the
-    # specific OCS/DAV paths win over the catch-all remote.php rewrite.
+    # api.csphere.cloud — rotas específicas com prioridade maior que o fallback.
     api-ocs-v2:
       rule: 'Host(`api.csphere.cloud`) && PathPrefix(`/ocs/v2.php`)'
       priority: 100
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https]
+      middlewares: [security-headers, forwarded-https]
     api-ocs-v1:
       rule: 'Host(`api.csphere.cloud`) && PathPrefix(`/ocs/v1.php`)'
       priority: 99
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, ocs-v1-to-v2]
+      middlewares: [security-headers, forwarded-https, ocs-v1-to-v2]
     api-ocs:
       rule: 'Host(`api.csphere.cloud`) && PathPrefix(`/ocs/`)'
       priority: 98
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, ocs-plain-to-v2]
+      middlewares: [security-headers, forwarded-https, ocs-plain-to-v2]
     api-remote:
       rule: 'Host(`api.csphere.cloud`) && PathPrefix(`/remote.php`)'
       priority: 97
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https]
+      middlewares: [security-headers, forwarded-https]
     api-dav:
       rule: 'Host(`api.csphere.cloud`) && PathPrefix(`/dav`)'
       priority: 96
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-remote]
+      middlewares: [security-headers, forwarded-https, prefix-remote]
     api-webdav:
       rule: 'Host(`api.csphere.cloud`) && PathPrefix(`/webdav`)'
       priority: 95
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-remote]
+      middlewares: [security-headers, forwarded-https, prefix-remote]
     api-caldav:
       rule: 'Host(`api.csphere.cloud`) && PathPrefix(`/caldav`)'
       priority: 94
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-remote-dav]
+      middlewares: [security-headers, forwarded-https, prefix-remote-dav]
     api-carddav:
       rule: 'Host(`api.csphere.cloud`) && PathPrefix(`/carddav`)'
       priority: 93
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-remote-dav]
+      middlewares: [security-headers, forwarded-https, prefix-remote-dav]
     api-default:
       rule: 'Host(`api.csphere.cloud`)'
       priority: 1
       entryPoints: [web]
       service: nextcloud
-      middlewares: [forwarded-https, prefix-remote]
+      middlewares: [security-headers, forwarded-https, prefix-remote]

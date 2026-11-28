@@ -10,7 +10,7 @@ NetworkAlias=redis
 Volume=unione-redis:/data
 
 [Service]
-Restart=always
+Restart=unless-stopped
 
 [Install]
 WantedBy=multi-user.target

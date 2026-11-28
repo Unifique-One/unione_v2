@@ -14,7 +14,7 @@ Volume=/opt/unione/branding/nextcloud-apps/unifique_branding:/var/www/html/apps/
 EnvironmentFile=/opt/unione/stack/env/nextcloud.env
 
 [Service]
-Restart=always
+Restart=unless-stopped
 
 [Install]
 WantedBy=multi-user.target

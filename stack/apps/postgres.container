@@ -11,7 +11,7 @@ Volume=unione-postgres:/var/lib/postgresql/data
 EnvironmentFile=/opt/unione/stack/env/nextcloud.env
 
 [Service]
-Restart=always
+Restart=unless-stopped
 
 [Install]
 WantedBy=multi-user.target

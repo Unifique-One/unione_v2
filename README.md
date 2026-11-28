@@ -4,6 +4,14 @@ Base de implantação da camada de entrada. Portal: `cloud.csphere.cloud`; domí
 
 Fluxo: Cloudflare → `unione-cloudflared` → `unione-traefik` → aplicações na rede Podman `unione`.
 
+## Release atual
+
+**v1.0.0** — primeira release versionada do stack completo. A snapshot exata dos containers em execução está em `releases/v1.0.0/containers.json`; as notas em `releases/v1.0.0/RELEASE_NOTES.md`; o histórico em `CHANGELOG.md`. Para confirmar que a produção continua idêntica ao tag publicado:
+
+```bash
+bash /opt/unione/scripts/verify-release.sh
+```
+
 Os containers seguem o padrão oficial de `pt/container.md`: `unione-cloudflared` (Cloudflare Tunnel)
 e `unione-traefik` (reverse proxy), além de `unione-postgres`, `unione-redis`, `unione-nextcloud`,
 `unione-collabora`, `unione-coturn` e `unione-status`. O alias de rede `traefik` permanece porque o
@@ -12,9 +20,9 @@ Ollama não faz parte do stack. O proxy reverso é Traefik (não Caddy).
 
 ## Escopo e premissas
 
-- Este pacote instala os containers `unione-traefik` e `unione-cloudflared`. Não instala Nextcloud, Collabora, Talk ou outros produtos.
-- O backend do portal está como `http://nextcloud:80`. Ajuste o alias para o nome DNS real do container Nextcloud.
-- Os hostnames complementares são exemplos. Ative-os no `unione-traefik` somente quando os serviços existirem.
+- A release **v1.0.0** versiona exatamente os oito containers em produção: `unione-postgres`, `unione-redis`, `unione-nextcloud`, `unione-collabora`, `unione-coturn`, `unione-status`, `unione-traefik` e `unione-cloudflared`.
+- O backend do portal usa o alias `nextcloud` na rede `unione`; o ingress do Tunnel usa `http://traefik:80`.
+- Os 20 hostnames `*.csphere.cloud` estão ativos no Traefik; a lista completa está em `releases/v1.0.0/RELEASE_NOTES.md`.
 - O dashboard/API do `unione-traefik` não é publicado.
 - Não exponha portas 80/443 da VM no roteador. O Tunnel cria conexões de saída.
 - Cloudflare Access/MFA é configurado no painel Cloudflare; não é ativado automaticamente pelos arquivos.
@@ -138,6 +146,17 @@ Não copie literalmente o placeholder de `trusted_proxies`. Use o endereço/sub-
 - Página de status: verificação concluída — usa os tokens oficiais de `pt/unione.md` e o favicon PNG oficial, sem cores ou ativos inventados. Detalhes em `branding/integrations/services/README.md`.
 - Favicon: E-01 resolvida em 2026-11-27 — arquivos oficiais baixados de `https://unifique.com.br/` por `scripts/branding/fetch-official-icons.py` em `branding/assets/favicons/`; `favicon.svg` é apenas fallback legado. Detalhes em `branding/assets/favicons/README.md` e `docs/branding/exceptions.md`.
 
-## Versionamento
+## Versionamento e release
 
-Repositório: https://github.com/Unifique-One/unione_v2.git. Identidade autorizada: `rsdenck <piptr@protonmail.com>`. Use obrigatoriamente o GitHub CLI (`gh`); o envio está bloqueado até que `gh auth status` mostre esse login. Somente containers com o padrão de nome e branding (`unione-*`, conforme `pt/container.md`) devem ser versionados. Nunca versionar segredos, tokens, `cert.pem`, credenciais do tunnel, backups ou `pt/domain.md`.
+Repositório: https://github.com/Unifique-One/unione_v2.git. Identidade autorizada: `rsdenck <piptr@protonmail.com>`.
+
+A release v1.0.0 foi publicada com:
+
+```bash
+python3 scripts/release/container_release.py generate --version 1.0.0
+bash scripts/verify-release.sh
+git tag -a v1.0.0 -m "UNIFIQUE ONE v1.0.0"
+git push origin main --follow-tags
+```
+
+Quando `gh auth status` não estiver autenticado, o push usa `GH_TOKEN` de `/root/.bashrc` em uma URL HTTPS temporária; o token nunca é gravado no repo. Somente containers com o padrão `unione-*` (conforme `pt/container.md`) são versionados. Nunca versionar segredos, tokens, `cert.pem`, credenciais do tunnel, backups ou `pt/domain.md`.

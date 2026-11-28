@@ -165,3 +165,5 @@ Todos os 20 CNAMEs publicados apontam para o túnel e passam pelo Traefik; `clou
 | `api` | Superfícies OCS/WebDAV/CalDAV/CardDAV (sem página inicial) |
 | `status` | Página pública de status do serviço |
 | `admin` | Administração do Nextcloud, protegida por basic auth no Traefik |
+
+A release `v1.0.0` congela esse estado em `releases/v1.0.0/containers.json`, incluindo os nomes exatos dos containers e hashes dos arquivos de config usados pelo branding e pelo Traefik. `scripts/verify-release.sh` compara a produção com esse manifesto sem alterar nada.

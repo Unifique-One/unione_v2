@@ -10,7 +10,7 @@ NetworkAlias=status
 Volume=/opt/unione/branding/integrations/services/status:/usr/share/nginx/html:ro
 
 [Service]
-Restart=always
+Restart=unless-stopped
 
 [Install]
 WantedBy=multi-user.target

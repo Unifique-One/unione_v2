@@ -5,6 +5,8 @@ Canonical product name: **UNIFIQUE ONE**. Canonical domain: **csphere.cloud**.
 This directory contains the Podman quadlet units, Traefik configuration and a
 direct `podman run` fallback for the UNIFIQUE ONE stack. The Cloudflare Tunnel
 connector unit is included, but no Cloudflare/DNS changes are performed here.
+Release **v1.0.0** is an exact, verifiable snapshot of the eight running
+containers; see `../releases/v1.0.0/containers.json`.
 
 ## Files
 
@@ -13,8 +15,8 @@ connector unit is included, but no Cloudflare/DNS changes are performed here.
 | `unione.network` | Quadlet network unit for the shared `unione` network. |
 | `traefik.container` | Traefik quadlet; alias `traefik`, publishes `8080:80`. |
 | `cloudflared.container` | Cloudflare Tunnel quadlet; alias `cloudflared`. |
-| `traefik.yml` | Static Traefik config: `web` on `:80`, file provider, API/dashboard disabled. |
-| `services.yml` | Dynamic routers/services/middlewares for all 20 `*.csphere.cloud` hosts. |
+| `traefik.yml` | Byte-identical copy of the live `/opt/unione/traefik/traefik.yml`: `web` on `:80`, file provider from `/etc/traefik/dynamic`, API/dashboard disabled, JSON logs. |
+| `services.yml` | Byte-identical copy of the live `/opt/unione/traefik/dynamic/services.yml`: routers/services/middlewares for all 20 `*.csphere.cloud` hosts. |
 | `apps/*.container` | Optional quadlets for PostgreSQL, Redis, Nextcloud, Collabora, TURN and status. |
 | `env/nextcloud.env` | DB/Redis/Nextcloud environment; 20 trusted domains; mode `0600`. |
 | `env/coturn.env` | Generated TURN shared secret; mode `0600`. |
@@ -34,8 +36,10 @@ connector unit is included, but no Cloudflare/DNS changes are performed here.
   mode `0600`; this is what the tunnel unit reads. The UUID is kept in
   `/opt/unione/secrets/cloudflare.tunnel.id` and must match the `tunnel:` value
   in `/root/.cloudflared/config.yml` for API-managed configuration.
-- `/root/.cloudflared` with the tunnel config and credentials, mounted
-  read-only by `cloudflared.container`.
+- The running `unione-cloudflared` uses token-mode ingress only: it reads
+  `TUNNEL_TOKEN` from `/etc/unione/cloudflared/tunnel.env` and runs
+  `tunnel --no-autoupdate run`. It mounts no host path. The host files in
+  `/root/.cloudflared` remain outside the container and are never versioned.
 - `/opt/unione/branding/integrations/services/status` must contain the static
   status site.
 - `/opt/unione/branding` is mounted read-only into Nextcloud at `/mnt/branding`.
@@ -43,7 +47,10 @@ connector unit is included, but no Cloudflare/DNS changes are performed here.
 - `/opt/unione/branding/nextcloud-apps/unifique_branding` is mounted read-only at `/var/www/html/apps/unifique_branding`.
   These are supported extension points; Nextcloud core is never edited.
 
-Nothing outside `/opt/unione/stack` is created or modified by this repository.
+The release manifest records the exact live paths under `/opt/unione/traefik`,
+`/opt/unione/branding` and `/opt/unione/stack`; the repository copies are
+byte-identical snapshots. Credentials, tokens, tunnel credentials, backups and
+`pt/domain.md` are never versioned.
 
 ## Deployment with quadlets (preferred)
 
@@ -146,3 +153,16 @@ AI container in this stack. `ai.csphere.cloud` currently serves the
 - The TURN and status containers publish no host ports.
 - `admin.csphere.cloud` is protected by HTTP Basic authentication; TLS is
   terminated at Cloudflare, and a middleware forces `X-Forwarded-Proto: https`.
+
+## Release snapshot
+
+`../releases/v1.0.0/containers.json` captures the exact running state: stable
+container names, images and digests, restart policies, network aliases, IP
+addresses, port bindings, mounts, explicit environment variables (secrets
+redacted), safe image labels and SHA-256 hashes of every tracked config file.
+
+Verify that production still matches the release with:
+
+```bash
+bash /opt/unione/scripts/verify-release.sh
+```

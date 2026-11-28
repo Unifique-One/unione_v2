@@ -10,7 +10,7 @@ NetworkAlias=turn
 Volume=/opt/unione/stack/config/coturn.conf:/etc/coturn/turnserver.conf:ro
 
 [Service]
-Restart=always
+Restart=unless-stopped
 
 [Install]
 WantedBy=multi-user.target

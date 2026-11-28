@@ -1,0 +1,548 @@
+{
+  "schema": "unione.container-release/v1",
+  "version": "1.0.0",
+  "captured_at": "2026-11-28T16:52:33+00:00",
+  "scope": {
+    "domain": "csphere.cloud",
+    "network": "unione",
+    "tunnel": "unione-csphere",
+    "secret_policy": "values matching PASSWORD/SECRET/TOKEN/CREDENTIAL/KEY/HTPASSWD/GPG_KEYS are redacted"
+  },
+  "state": {
+    "containers": [
+      {
+        "name": "unione-cloudflared",
+        "image": "docker.io/cloudflare/cloudflared:2025.11.1",
+        "image_digest": "sha256:89ee50efb1e9cb2ae30281a8a404fed95eb8f02f0a972617526f8c5b417acae2",
+        "restart_policy": "unless-stopped",
+        "status": "running",
+        "command": [
+          "tunnel",
+          "--no-autoupdate",
+          "run"
+        ],
+        "entrypoint": [
+          "cloudflared",
+          "--no-autoupdate"
+        ],
+        "networks": [
+          {
+            "network": "unione",
+            "aliases": [
+              "cloudflared"
+            ],
+            "ip_address": "10.89.0.19"
+          }
+        ],
+        "ports": {},
+        "mounts": [],
+        "environment": {
+          "TUNNEL_TOKEN": "<redacted>"
+        },
+        "labels": {
+          "org.opencontainers.image.source": "https://github.com/cloudflare/cloudflared"
+        },
+        "health": ""
+      },
+      {
+        "name": "unione-collabora",
+        "image": "docker.io/collabora/code:latest",
+        "image_digest": "sha256:a2f5d4e88addd46033d8440f7a13b82f7e6fe444bf8c6b5a3eadc789f0b5342b",
+        "restart_policy": "unless-stopped",
+        "status": "running",
+        "command": [],
+        "entrypoint": [
+          "/usr/bin/coolwsd",
+          "--use-env-vars",
+          "--o:sys_template_path=/opt/cool/systemplate",
+          "--o:child_root_path=/opt/cool/child-roots",
+          "--o:file_server_root_path=/usr/share/coolwsd",
+          "--o:cache_files.path=/opt/cool/cache",
+          "--o:logging.color=false",
+          "--o:stop_on_config_change=true"
+        ],
+        "networks": [
+          {
+            "network": "unione",
+            "aliases": [
+              "collabora"
+            ],
+            "ip_address": "10.89.0.29"
+          }
+        ],
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/unione/stack/config/collabora/coolwsd.xml",
+            "destination": "/etc/coolwsd/coolwsd.xml",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "/opt/unione/stack/config/collabora/branding.css",
+            "destination": "/usr/share/coolwsd/browser/dist/branding.css",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "/opt/unione/stack/config/collabora/branding.js",
+            "destination": "/usr/share/coolwsd/browser/dist/branding.js",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "/opt/unione/stack/config/collabora/unione-symbol-dark.png",
+            "destination": "/usr/share/coolwsd/browser/dist/images/unione-symbol-dark.png",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "/opt/unione/stack/config/collabora/unione-symbol-light.png",
+            "destination": "/usr/share/coolwsd/browser/dist/images/unione-symbol-light.png",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          }
+        ],
+        "environment": {
+          "domain": "cloud\\.csphere\\.cloud|drive\\.csphere\\.cloud",
+          "extra_params": "--o:ssl.enable=false"
+        },
+        "labels": {
+          "version": "26.04.6.2",
+          "author": "Collabora Productivity Ltd."
+        },
+        "health": "healthy"
+      },
+      {
+        "name": "unione-coturn",
+        "image": "docker.io/coturn/coturn:latest",
+        "image_digest": "sha256:ccdbc51e6f072130b0fc9eebda21f8d026d0a25581746c52557e887818011a3f",
+        "restart_policy": "unless-stopped",
+        "status": "running",
+        "command": [
+          "--log-file=stdout",
+          "--external-ip=$(detect-external-ip)"
+        ],
+        "entrypoint": [
+          "docker-entrypoint.sh"
+        ],
+        "networks": [
+          {
+            "network": "unione",
+            "aliases": [
+              "turn"
+            ],
+            "ip_address": "10.89.0.16"
+          }
+        ],
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/unione/stack/config/coturn.conf",
+            "destination": "/etc/coturn/turnserver.conf",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "anonymous",
+            "destination": "/var/lib/coturn",
+            "type": "volume",
+            "options": [
+              "rprivate,rw,nodev,exec,nosuid,rbind"
+            ],
+            "volume_id": "05773c9af06a06a06928f7987a080518bbb6fa7b5fab3a5e39a05997a508b010"
+          }
+        ],
+        "environment": {},
+        "labels": {
+          "org.opencontainers.image.version": "4.19.2-r0",
+          "org.opencontainers.image.source": "https://github.com/coturn/coturn"
+        },
+        "health": ""
+      },
+      {
+        "name": "unione-nextcloud",
+        "image": "docker.io/library/nextcloud:stable-apache",
+        "image_digest": "sha256:8aa4c77b39255e03788b3ea8c76b1a06a877d78d28f3f29fbc7287667f6407bf",
+        "restart_policy": "unless-stopped",
+        "status": "running",
+        "command": [
+          "apache2-foreground"
+        ],
+        "entrypoint": [
+          "/entrypoint.sh"
+        ],
+        "networks": [
+          {
+            "network": "unione",
+            "aliases": [
+              "nextcloud"
+            ],
+            "ip_address": "10.89.0.28"
+          }
+        ],
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/unione/branding",
+            "destination": "/mnt/branding",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "unione-nextcloud",
+            "destination": "/var/www/html",
+            "type": "volume",
+            "options": [
+              "rprivate,nosuid,nodev,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "/opt/unione/branding/nextcloud-apps/unifique_branding",
+            "destination": "/var/www/html/apps/unifique_branding",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "/opt/unione/branding/nextcloud-theme/unifique",
+            "destination": "/var/www/html/themes/unifique",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          }
+        ],
+        "environment": {
+          "NEXTCLOUD_ADMIN_PASSWORD": "<redacted>",
+          "NEXTCLOUD_ADMIN_USER": "admin",
+          "NEXTCLOUD_TRUSTED_DOMAINS": "cloud.csphere.cloud,drive.csphere.cloud,files.csphere.cloud,office.csphere.cloud,meet.csphere.cloud,calendar.csphere.cloud,contacts.csphere.cloud,forms.csphere.cloud,board.csphere.cloud,whiteboard.csphere.cloud,notes.csphere.cloud,tasks.csphere.cloud,projects.csphere.cloud,ai.csphere.cloud,id.csphere.cloud,auth.csphere.cloud,mail.csphere.cloud,status.csphere.cloud,admin.csphere.cloud,api.csphere.cloud",
+          "POSTGRES_DB": "unione",
+          "POSTGRES_HOST": "unione-postgres",
+          "POSTGRES_PASSWORD": "<redacted>",
+          "POSTGRES_USER": "unione",
+          "REDIS_HOST": "unione-redis"
+        },
+        "labels": {},
+        "health": ""
+      },
+      {
+        "name": "unione-postgres",
+        "image": "docker.io/library/postgres:16-alpine",
+        "image_digest": "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d",
+        "restart_policy": "unless-stopped",
+        "status": "running",
+        "command": [
+          "postgres"
+        ],
+        "entrypoint": [
+          "docker-entrypoint.sh"
+        ],
+        "networks": [
+          {
+            "network": "unione",
+            "aliases": [
+              "postgres"
+            ],
+            "ip_address": "10.89.0.12"
+          }
+        ],
+        "ports": {},
+        "mounts": [
+          {
+            "source": "unione-postgres",
+            "destination": "/var/lib/postgresql/data",
+            "type": "volume",
+            "options": [
+              "rprivate,nosuid,nodev,rbind"
+            ],
+            "volume_id": null
+          }
+        ],
+        "environment": {
+          "NEXTCLOUD_ADMIN_PASSWORD": "<redacted>",
+          "NEXTCLOUD_ADMIN_USER": "admin",
+          "NEXTCLOUD_TRUSTED_DOMAINS": "cloud.csphere.cloud,drive.csphere.cloud,files.csphere.cloud,office.csphere.cloud,meet.csphere.cloud,calendar.csphere.cloud,contacts.csphere.cloud,forms.csphere.cloud,board.csphere.cloud,whiteboard.csphere.cloud,notes.csphere.cloud,tasks.csphere.cloud,projects.csphere.cloud,ai.csphere.cloud,id.csphere.cloud,auth.csphere.cloud,mail.csphere.cloud,status.csphere.cloud,admin.csphere.cloud,api.csphere.cloud",
+          "PHP_MEMORY_LIMIT": "512M",
+          "PHP_UPLOAD_LIMIT": "512M",
+          "POSTGRES_DB": "unione",
+          "POSTGRES_HOST": "unione-postgres",
+          "POSTGRES_PASSWORD": "<redacted>",
+          "POSTGRES_USER": "unione",
+          "REDIS_HOST": "unione-redis"
+        },
+        "labels": {},
+        "health": ""
+      },
+      {
+        "name": "unione-redis",
+        "image": "docker.io/library/redis:7-alpine",
+        "image_digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+        "restart_policy": "unless-stopped",
+        "status": "running",
+        "command": [
+          "redis-server"
+        ],
+        "entrypoint": [
+          "docker-entrypoint.sh"
+        ],
+        "networks": [
+          {
+            "network": "unione",
+            "aliases": [
+              "redis"
+            ],
+            "ip_address": "10.89.0.13"
+          }
+        ],
+        "ports": {},
+        "mounts": [
+          {
+            "source": "unione-redis",
+            "destination": "/data",
+            "type": "volume",
+            "options": [
+              "rprivate,nosuid,nodev,rbind"
+            ],
+            "volume_id": null
+          }
+        ],
+        "environment": {},
+        "labels": {},
+        "health": ""
+      },
+      {
+        "name": "unione-status",
+        "image": "docker.io/library/nginx:alpine",
+        "image_digest": "sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae",
+        "restart_policy": "unless-stopped",
+        "status": "running",
+        "command": [
+          "nginx",
+          "-g",
+          "daemon off;"
+        ],
+        "entrypoint": [
+          "/docker-entrypoint.sh"
+        ],
+        "networks": [
+          {
+            "network": "unione",
+            "aliases": [
+              "status"
+            ],
+            "ip_address": "10.89.0.17"
+          }
+        ],
+        "ports": {},
+        "mounts": [
+          {
+            "source": "/opt/unione/branding/integrations/services/status",
+            "destination": "/usr/share/nginx/html",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          }
+        ],
+        "environment": {},
+        "labels": {
+          "maintainer": "NGINX Docker Maintainers <docker-maint@nginx.com>"
+        },
+        "health": ""
+      },
+      {
+        "name": "unione-traefik",
+        "image": "docker.io/library/traefik:v3.3",
+        "image_digest": "sha256:2cd5cc75530c8d07ae0587c743d23eb30cae2436d07017a5ff78498b1a43d09f",
+        "restart_policy": "unless-stopped",
+        "status": "running",
+        "command": [
+          "--configFile=/etc/traefik/traefik.yml"
+        ],
+        "entrypoint": [
+          "/entrypoint.sh"
+        ],
+        "networks": [
+          {
+            "network": "unione",
+            "aliases": [
+              "traefik"
+            ],
+            "ip_address": "10.89.0.26"
+          }
+        ],
+        "ports": {
+          "80/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "8080"
+            }
+          ]
+        },
+        "mounts": [
+          {
+            "source": "/opt/unione/secrets/admin.htpasswd",
+            "destination": "/etc/traefik/admin.htpasswd",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "/opt/unione/traefik/dynamic",
+            "destination": "/etc/traefik/dynamic",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          },
+          {
+            "source": "/opt/unione/traefik/traefik.yml",
+            "destination": "/etc/traefik/traefik.yml",
+            "type": "bind",
+            "options": [
+              "ro,rprivate,rbind"
+            ],
+            "volume_id": null
+          }
+        ],
+        "environment": {},
+        "labels": {
+          "org.opencontainers.image.version": "v3.3.7",
+          "org.opencontainers.image.source": "https://github.com/traefik/traefik",
+          "org.opencontainers.image.description": "A modern reverse-proxy"
+        },
+        "health": ""
+      }
+    ],
+    "config_files": [
+      {
+        "role": "Traefik static (live)",
+        "live_path": "/opt/unione/traefik/traefik.yml",
+        "repo_path": "traefik/traefik.yml",
+        "live_sha256": "f5307fbb1e66ae07fac59934609b656651ed255dcafce958aff479c5ee38793b",
+        "repo_sha256": "f5307fbb1e66ae07fac59934609b656651ed255dcafce958aff479c5ee38793b"
+      },
+      {
+        "role": "Traefik dynamic (live)",
+        "live_path": "/opt/unione/traefik/dynamic/services.yml",
+        "repo_path": "traefik/dynamic/services.yml",
+        "live_sha256": "b582752a1fe7a49f618e3e970eda3f53527174c3d39d34ff56d8d2cc94bb77d5",
+        "repo_sha256": "b582752a1fe7a49f618e3e970eda3f53527174c3d39d34ff56d8d2cc94bb77d5"
+      },
+      {
+        "role": "Traefik static (quadlet copy)",
+        "live_path": "/opt/unione/traefik/traefik.yml",
+        "repo_path": "stack/traefik.yml",
+        "live_sha256": "f5307fbb1e66ae07fac59934609b656651ed255dcafce958aff479c5ee38793b",
+        "repo_sha256": "f5307fbb1e66ae07fac59934609b656651ed255dcafce958aff479c5ee38793b"
+      },
+      {
+        "role": "Traefik dynamic (quadlet copy)",
+        "live_path": "/opt/unione/traefik/dynamic/services.yml",
+        "repo_path": "stack/services.yml",
+        "live_sha256": "b582752a1fe7a49f618e3e970eda3f53527174c3d39d34ff56d8d2cc94bb77d5",
+        "repo_sha256": "b582752a1fe7a49f618e3e970eda3f53527174c3d39d34ff56d8d2cc94bb77d5"
+      },
+      {
+        "role": "Collabora coolwsd.xml",
+        "live_path": "/opt/unione/stack/config/collabora/coolwsd.xml",
+        "repo_path": "stack/config/collabora/coolwsd.xml",
+        "live_sha256": "19502f256dbea1544e9c3392fdf8456308578d7a703241d78277e615659a5092",
+        "repo_sha256": "19502f256dbea1544e9c3392fdf8456308578d7a703241d78277e615659a5092"
+      },
+      {
+        "role": "Collabora branding.js",
+        "live_path": "/opt/unione/stack/config/collabora/branding.js",
+        "repo_path": "stack/config/collabora/branding.js",
+        "live_sha256": "76b5be1d55003658df8e6d9ce689e8797cc04d6b458c4b3872c8cb4504e5bfd7",
+        "repo_sha256": "76b5be1d55003658df8e6d9ce689e8797cc04d6b458c4b3872c8cb4504e5bfd7"
+      },
+      {
+        "role": "Collabora branding.css",
+        "live_path": "/opt/unione/stack/config/collabora/branding.css",
+        "repo_path": "stack/config/collabora/branding.css",
+        "live_sha256": "9066ffcf3cf2dc844933704a6570174161f23df7da2e379049d04f1f53e65196",
+        "repo_sha256": "9066ffcf3cf2dc844933704a6570174161f23df7da2e379049d04f1f53e65196"
+      },
+      {
+        "role": "Collabora light logo",
+        "live_path": "/opt/unione/stack/config/collabora/unione-symbol-light.png",
+        "repo_path": "stack/config/collabora/unione-symbol-light.png",
+        "live_sha256": "919c15e8f40ae4585f8d7803f059cb840f84fb49c69dcbeb34bb9b3f1db141bd",
+        "repo_sha256": "919c15e8f40ae4585f8d7803f059cb840f84fb49c69dcbeb34bb9b3f1db141bd"
+      },
+      {
+        "role": "Collabora dark logo",
+        "live_path": "/opt/unione/stack/config/collabora/unione-symbol-dark.png",
+        "repo_path": "stack/config/collabora/unione-symbol-dark.png",
+        "live_sha256": "1319a536b5ec5f8c99501e510981ad1cf6cc7210b9343abae0737039e9fbb3fb",
+        "repo_sha256": "1319a536b5ec5f8c99501e510981ad1cf6cc7210b9343abae0737039e9fbb3fb"
+      },
+      {
+        "role": "Guest CSS",
+        "live_path": "/opt/unione/branding/nextcloud-theme/unifique/core/css/guest.css",
+        "repo_path": "branding/nextcloud-theme/unifique/core/css/guest.css",
+        "live_sha256": "dae78fbf35e5ee03633b1bbbb27bbb4ea44c123fedae814dce80687a3cf50ecd",
+        "repo_sha256": "dae78fbf35e5ee03633b1bbbb27bbb4ea44c123fedae814dce80687a3cf50ecd"
+      },
+      {
+        "role": "Server CSS",
+        "live_path": "/opt/unione/branding/nextcloud-theme/unifique/core/css/server.css",
+        "repo_path": "branding/nextcloud-theme/unifique/core/css/server.css",
+        "live_sha256": "818414226704706f632e3c7c6baf038198edeee78f038b0b9b507a6354ad7b76",
+        "repo_sha256": "818414226704706f632e3c7c6baf038198edeee78f038b0b9b507a6354ad7b76"
+      },
+      {
+        "role": "Guest footer",
+        "live_path": "/opt/unione/branding/nextcloud-theme/unifique/defaults.php",
+        "repo_path": "branding/nextcloud-theme/unifique/defaults.php",
+        "live_sha256": "a1b89ab97ccc4c84017538fca0d8de921b3204866a342e701e7bff2a2321ef0a",
+        "repo_sha256": "a1b89ab97ccc4c84017538fca0d8de921b3204866a342e701e7bff2a2321ef0a"
+      },
+      {
+        "role": "Branding JS",
+        "live_path": "/opt/unione/branding/nextcloud-apps/unifique_branding/js/branding.js",
+        "repo_path": "branding/nextcloud-apps/unifique_branding/js/branding.js",
+        "live_sha256": "a38924fee55a06d22822ccfcfa97ab603398c1645ca40c5880c392af1d69d57e",
+        "repo_sha256": "a38924fee55a06d22822ccfcfa97ab603398c1645ca40c5880c392af1d69d57e"
+      },
+      {
+        "role": "Status page",
+        "live_path": "/opt/unione/branding/integrations/services/status/index.html",
+        "repo_path": "branding/integrations/services/status/index.html",
+        "live_sha256": "157ebcf6376946b4083c8d5d79239c7cf38b0d7520b6234855930e5950725a18",
+        "repo_sha256": "157ebcf6376946b4083c8d5d79239c7cf38b0d7520b6234855930e5950725a18"
+      }
+    ]
+  }
+}
